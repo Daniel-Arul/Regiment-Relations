@@ -1,0 +1,5 @@
+- use mediapose to get pose (https://mmpose.readthedocs.io/en/latest/installation.html)
+- turn pose data into vector
+- build dataset
+- train svm
+- EASYMONEYYYY
