@@ -65,7 +65,7 @@ for img in os.listdir("training_data/"):
 
         cv2.imshow('MediaPipe Pose', frame)
         
-        key = cv2.waitKey(0) & 0xFF
+        key = cv2.waitKey(1) & 0xFF
         if key == ord('q'):
             break
         
