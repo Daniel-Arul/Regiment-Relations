@@ -4,7 +4,6 @@ import csv
 import os
 import numpy as np
 
-
 def calculate_angle(point1, point2, point3):
     a = np.array([point1.x, point1.y])
     b = np.array([point2.x, point2.y])
@@ -17,66 +16,74 @@ def calculate_angle(point1, point2, point3):
 
     return np.degrees(angle)/360
 
-def extract_pose_data(landmarks, frame_number, csv_data):
-    right_wrist = landmarks[mp_pose.PoseLandmark.RIGHT_WRIST.value]
-    right_elbow = landmarks[mp_pose.PoseLandmark.RIGHT_ELBOW.value]
-    right_shoulder = landmarks[mp_pose.PoseLandmark.RIGHT_SHOULDER.value]
-    left_hip = landmarks[mp_pose.PoseLandmark.LEFT_HIP.value]
-    right_hip = landmarks[mp_pose.PoseLandmark.RIGHT_HIP.value]
-    right_arm_angle = calculate_angle(right_wrist, right_elbow, right_shoulder)
+def extract_pose_data(landmarks, frame_number, csv_data, exercise_no, path):
+    row = [frame_number]
     
-    # print(f"Right arm angle: {right_arm_angle:.2f} degrees")
-    # print(f"Left hip: (x: {left_hip.x:.3f}, y: {left_hip.y:.3f}, z: {left_hip.z:.3f})")
-    # print(f"Right hip: (x: {right_hip.x:.3f}, y: {right_hip.y:.3f}, z: {right_hip.z:.3f})")
-    # print()
+    path_elements = path.split("\\")
+
+    ex_0 = exercise_no //2
+    ex_1 = 1 if path_elements[-1] == "up" else 0
+
+    ex_str = str(ex_0) + str(ex_1)
     
-    csv_data.append([
-        frame_number,
-        right_arm_angle,
-        left_hip.x, left_hip.y, left_hip.z,
-        right_hip.x, right_hip.y, right_hip.z
-    ])
 
+    for landmark in landmarks:
+        row.extend([landmark.x, landmark.y, landmark.z])
+    
+    row.extend([ex_str])
+    print(ex_str)
+    csv_data.append(row)
 
-video_path = 'training_data/'
-output_csv = 'pose_analysis.csv'
+def vectorize_photos():
+    exercise_no = 0
 
-mp_pose = mp.solutions.pose
-mp_drawing = mp.solutions.drawing_utils
-pose = mp_pose.Pose()
+    mp_pose = mp.solutions.pose
+    mp_drawing = mp.solutions.drawing_utils
+    pose = mp_pose.Pose()
 
-frame_number = 0
-csv_data = []
+    frame_number = 0
+    csv_data = []
 
-for img in os.listdir("training_data/"):
-    cap = cv2.VideoCapture(os.path.join(video_path, img))
-    while cap.isOpened():
-        ret, frame = cap.read()
-        if not ret:
-            break
+    header = ['Frame']
+    landmark_names = [landmark.name for landmark in mp_pose.PoseLandmark]
+    for name in landmark_names:
+        header.extend([f'{name}_X', f'{name}_Y', f'{name}_Z'])
+    header.extend(["EXERCISE"])
 
-        frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        result = pose.process(frame_rgb)
+    for path, _, files in os.walk("collected_photos"):
+        if files:
+            for img in files:
+                cap = cv2.VideoCapture(os.path.join(path, img))
+                ret, frame = cap.read()
+                if not ret:
+                    break
 
-        if result.pose_landmarks:
-            mp_drawing.draw_landmarks(frame, result.pose_landmarks, mp_pose.POSE_CONNECTIONS)
-            extract_pose_data(result.pose_landmarks.landmark, frame_number, csv_data)
+                frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
+                result = pose.process(frame_rgb)
 
+                if result.pose_landmarks:
+                    mp_drawing.draw_landmarks(frame, result.pose_landmarks, mp_pose.POSE_CONNECTIONS)
+                    extract_pose_data(result.pose_landmarks.landmark, frame_number, csv_data, exercise_no, path)
 
-        cv2.imshow('MediaPipe Pose', frame)
-        
-        key = cv2.waitKey(1) & 0xFF
-        if key == ord('q'):
-            break
-        
-        frame_number += 1
+                cv2.imshow('MediaPipe Pose', frame)
+                
+                key = cv2.waitKey(1) & 0xFF
+                if key == ord('q'):
+                    break
+                
+                frame_number += 1
+            exercise_no += 1
 
-cap.release()
-cv2.destroyAllWindows()
+    cap.release()
+    cv2.destroyAllWindows()
+    return header, csv_data
 
-with open(output_csv, 'w', newline='') as csvfile:
-    writer = csv.writer(csvfile)
-    writer.writerow(['Frame', 'Right_Arm_Angle', 'Left_Hip_X', 'Left_Hip_Y', 'Left_Hip_Z', 'Right_Hip_X', 'Right_Hip_Y', 'Right_Hip_Z'])
-    writer.writerows(csv_data)
+if __name__=="__main__":
+    output_csv = "pose_analysis.csv"
+    header, csv_data = vectorize_photos()
+    with open(output_csv, 'w', newline='') as csvfile:
+        writer = csv.writer(csvfile)
+        writer.writerow(header)
+        writer.writerows(csv_data)
 
-print(f"Pose analysis data saved to {output_csv}")
+    print(f"Pose analysis data saved to {output_csv}")

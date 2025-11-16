@@ -1,3 +1,4 @@
 .venv/
 Clips/** 
 test.mp4
+collected_photos/**
