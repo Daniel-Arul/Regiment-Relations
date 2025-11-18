@@ -15,4 +15,5 @@ neigh = KNeighborsClassifier(n_neighbors=3)
 
 neigh.fit(X, y)
 
-print(neigh.predict_proba([X[32]]))
+print(neigh.predict_proba([X[32]])) 
+print(neigh.predict([X[32]])) 
