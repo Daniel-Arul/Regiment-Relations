@@ -5,7 +5,7 @@ from sklearn.neighbors import KNeighborsClassifier
 df = pd.read_csv("pose_analysis.csv")
 
 
-X = df.loc[:, :"EXERCISE"]
+X = df.loc[:, "NOSE_X":"EXERCISE"]
 X = X.to_numpy()
 
 y = df.loc[:, "EXERCISE"]
@@ -15,5 +15,14 @@ neigh = KNeighborsClassifier(n_neighbors=3)
 
 neigh.fit(X, y)
 
-print(neigh.predict_proba([X[32]])) 
-print(neigh.predict([X[32]])) 
+exercises = {
+    0: "Pull up: Down",
+    1: "Pull up: Up",
+    10: "Push up: Down",
+    11: "Push up: Up"
+}
+
+ex_class = neigh.predict([X[0]])[0]
+
+print(neigh.predict_proba([X[0]])) 
+print(exercises[ex_class]) 
