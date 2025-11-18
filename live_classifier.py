@@ -4,17 +4,13 @@ from sklearn.neighbors import KNeighborsClassifier
 import cv2
 import mediapipe as mp
 import os
+from exercise_labels import num_to_label
 
 class LiveClassifier:
     def __init__(self, csv_path, k=3):
         self.csv_path = csv_path
         self.k = k
-        self.exercises = {
-            0: "Pull up: Down",
-            1: "Pull up: Up",
-            10: "Push up: Down",
-            11: "Push up: Up"
-        }
+        self.exercises = num_to_label
 
         self.load_data()
         self.train_model()
@@ -23,9 +19,11 @@ class LiveClassifier:
         self.mp_drawing = mp.solutions.drawing_utils
         self.pose = self.mp_pose.Pose()
 
+        self.start()
+
     def load_data(self):
         df = pd.read_csv(self.csv_path)
-        self.X = df.loc[:, "NOSE_X":"EXERCISE"].to_numpy()
+        self.X = df.loc[:, "NOSE_X":"RIGHT_FOOT_INDEX_Z"].to_numpy()
         self.y = df["EXERCISE"].to_numpy()
 
     def train_model(self):
@@ -37,7 +35,7 @@ class LiveClassifier:
             return None
 
         landmarks = []
-        for landmark in results.pose_landmarks:
+        for landmark in results.pose_landmarks.landmark:
             landmarks.extend([landmark.x, landmark.y, landmark.z])
 
         return np.array(landmarks)
@@ -77,7 +75,7 @@ class LiveClassifier:
 
                     cv2.putText(
                         frame,
-                        f"Prediction: {pred}",
+                        f"Prediction: {self.exercises[pred]}",
                         (20, 40),
                         cv2.FONT_HERSHEY_SIMPLEX,
                         1,

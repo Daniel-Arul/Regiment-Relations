@@ -26,8 +26,8 @@ while True:
     frame_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
     result = pose.process(frame_rgb)
 
-    if result.pose_landmarks:
-        mp_drawing.draw_landmarks(frame, result.pose_landmarks, mp_pose.POSE_CONNECTIONS)
+    # if result.pose_landmarks:
+    #     mp_drawing.draw_landmarks(frame, result.pose_landmarks, mp_pose.POSE_CONNECTIONS)
 
     cv.imshow('frame', frame)
     # filename = f'collected_photos/photo_set_{photo_count:03d}.jpg'
@@ -36,6 +36,9 @@ while True:
 
     if cv.waitKey(1) == ord('q'):
         break
- 
+    if cv.waitKey(1) == ord('t'):
+        filename = f'collected_photos/squats/up/photo_set_{photo_count:03d}.jpg'
+        cv.imwrite(filename, frame)
+
 cap.release()
 cv.destroyAllWindows()

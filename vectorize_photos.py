@@ -3,6 +3,9 @@ import mediapipe as mp
 import csv
 import os
 import numpy as np
+from exercise_labels import label_to_num
+
+
 
 def calculate_angle(point1, point2, point3):
     a = np.array([point1.x, point1.y])
@@ -21,7 +24,7 @@ def extract_pose_data(landmarks, frame_number, csv_data, exercise_no, path):
     
     path_elements = path.split("/")
 
-    ex_0 = exercise_no //2
+    ex_0 = label_to_num[path_elements[-2]]
     ex_1 = 1 if path_elements[-1] == "up" else 0
 
     ex_str = str(ex_0) + str(ex_1)
