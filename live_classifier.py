@@ -4,13 +4,15 @@ from sklearn.neighbors import KNeighborsClassifier
 import cv2
 import mediapipe as mp
 import os
-from exercise_labels import num_to_label
+from exercise_labels import num_to_label, sequences
 
 class LiveClassifier:
-    def __init__(self, csv_path, k=3):
+    def __init__(self, csv_path, k=5):
+        self.prev_states = [0]
         self.csv_path = csv_path
         self.k = k
         self.exercises = num_to_label
+        self.reps = {"Pull-ups": 0, "Push-ups": 0, "Squats": 0}
 
         self.load_data()
         self.train_model()
@@ -40,6 +42,12 @@ class LiveClassifier:
 
         return np.array(landmarks)
 
+    def get_rep_str(self):
+        rep_str = ""
+        for key, value in self.reps.items():
+            rep_str += key + ": " + str(value) + "\n"
+        return rep_str
+    
     def predict(self, landmarks):
         probs = self.model.predict_proba([landmarks])[0]
         pred = self.model.predict([landmarks])[0]
@@ -72,7 +80,17 @@ class LiveClassifier:
 
                 if landmarks is not None:
                     pred, probs = self.predict(landmarks)
-
+                    threshold = 0.6 if pred == 0 else 1
+                    if pred != self.prev_states[-1] and max(probs) >= threshold:
+                        if len(self.prev_states) == 3:
+                            self.prev_states.pop(0)
+                        self.prev_states.append(pred)
+                        for key, value in sequences.items():
+                            if value == self.prev_states:
+                                self.reps[key] = self.reps.get(key, 0) + 1
+                                break
+                    
+                    rep_str = self.get_rep_str().split("\n")
                     cv2.putText(
                         frame,
                         f"Prediction: {self.exercises[pred]}",
@@ -82,6 +100,19 @@ class LiveClassifier:
                         (0, 255, 0),
                         2
                     )
+
+                    for idx, value in enumerate(rep_str):
+                        cv2.putText(
+                        frame,
+                        f"{value}",
+                        (20 , 100 + idx * 40),
+                        cv2.FONT_HERSHEY_SIMPLEX,
+                        1,
+                        (0, 255, 0),
+                        2
+                    )
+
+                    
 
             cv2.imshow("frame", frame)
 

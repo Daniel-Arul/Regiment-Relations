@@ -37,7 +37,7 @@ while True:
     if cv.waitKey(1) == ord('q'):
         break
     if cv.waitKey(1) == ord('t'):
-        filename = f'collected_photos/squats/up/photo_set_{photo_count:03d}.jpg'
+        filename = f'collected_photos/pullups/down/photo_set_2{photo_count:03d}.jpg'
         cv.imwrite(filename, frame)
 
 cap.release()

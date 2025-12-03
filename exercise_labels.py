@@ -11,6 +11,11 @@ num_to_label = {
     20: "Push up: Down",
     21: "Push up: Up",
     30: "Squat: Down",
-    31: "Squat: Up",
     0: "Nothing"
+}
+
+sequences = {
+    "Pull-ups": [10,11,10],
+    "Push-ups": [20,21,20],
+    "Squats": [0,30,0]
 }
