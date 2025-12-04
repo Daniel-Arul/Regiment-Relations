@@ -79,30 +79,33 @@ class LiveClassifier:
                             if value == self.prev_states:
                                 self.reps[key] = self.reps.get(key, 0) + 1
                                 break
+
+                
+
                     
-                    rep_str = self.get_rep_str().split("\n")
-                    cv2.putText(
-                        frame,
-                        f"Prediction: {self.exercises[pred]}",
+            rotated = cv2.rotate(frame, cv2.ROTATE_90_COUNTERCLOCKWISE)
+            cv2.putText(
+                        rotated,
+                        f"Prediction: {self.exercises[self.prev_states[-1]]}",
                         (20, 40),
                         cv2.FONT_HERSHEY_SIMPLEX,
                         1,
                         (0, 255, 0),
                         2
                     )
+            rep_str = self.get_rep_str().split("\n")
 
-                    for idx, value in enumerate(rep_str):
-                        cv2.putText(
-                        frame,
-                        f"{value}",
-                        (20 , 100 + idx * 40),
-                        cv2.FONT_HERSHEY_SIMPLEX,
-                        1,
-                        (0, 255, 0),
-                        2
-                    )    
-
-            cv2.imshow("Live Classification", frame)
+            for idx, value in enumerate(rep_str):
+                cv2.putText(
+                rotated,
+                f"{value}",
+                (20 , 100 + idx * 40),
+                cv2.FONT_HERSHEY_SIMPLEX,
+                1,
+                (0, 255, 0),
+                2
+            )
+            cv2.imshow("frame", rotated)
 
             if cv2.waitKey(1) == ord('q'):
                 break
