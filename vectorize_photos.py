@@ -22,7 +22,8 @@ def calculate_angle(point1, point2, point3):
 def extract_pose_data(landmarks, frame_number, csv_data, exercise_no, path):
     row = [frame_number]
     
-    path_elements = path.split("/")
+    normalized = os.path.normpath(path)
+    path_elements = normalized.split(os.sep)
 
     ex_0 = label_to_num[path_elements[-2]]
     ex_1 = 1 if path_elements[-1] == "up" else 0
