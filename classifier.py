@@ -4,7 +4,6 @@ from sklearn.neighbors import KNeighborsClassifier
 
 df = pd.read_csv("pose_analysis.csv")
 
-
 X = df.loc[:, "NOSE_X":"EXERCISE"]
 X = X.to_numpy()
 

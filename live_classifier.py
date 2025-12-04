@@ -1,36 +1,26 @@
-import pandas as pd
 import numpy as np
-from sklearn.neighbors import KNeighborsClassifier
+import sys
+
 import cv2
+import joblib
 import mediapipe as mp
 import os
-from exercise_labels import num_to_label, sequences
+from exercise_labels import num_to_label, sequences, state_thresholds
 
 class LiveClassifier:
-    def __init__(self, csv_path, k=5):
+    def __init__(self, model_path):
         self.prev_states = [0]
-        self.csv_path = csv_path
-        self.k = k
+        self.reps = {name: 0 for name in sequences.keys()}
+        self.model_path = model_path
+        self.model = joblib.load(self.model_path)
         self.exercises = num_to_label
-        self.reps = {"Pull-ups": 0, "Push-ups": 0, "Squats": 0}
 
-        self.load_data()
-        self.train_model()
 
         self.mp_pose = mp.solutions.pose
         self.mp_drawing = mp.solutions.drawing_utils
         self.pose = self.mp_pose.Pose()
 
         self.start()
-
-    def load_data(self):
-        df = pd.read_csv(self.csv_path)
-        self.X = df.loc[:, "NOSE_X":"RIGHT_FOOT_INDEX_Z"].to_numpy()
-        self.y = df["EXERCISE"].to_numpy()
-
-    def train_model(self):
-        self.model = KNeighborsClassifier(n_neighbors=self.k)
-        self.model.fit(self.X, self.y)
 
     def extract_pose_data(self, results):
         if not results.pose_landmarks:
@@ -47,7 +37,7 @@ class LiveClassifier:
         for key, value in self.reps.items():
             rep_str += key + ": " + str(value) + "\n"
         return rep_str
-    
+
     def predict(self, landmarks):
         probs = self.model.predict_proba([landmarks])[0]
         pred = self.model.predict([landmarks])[0]
@@ -80,7 +70,7 @@ class LiveClassifier:
 
                 if landmarks is not None:
                     pred, probs = self.predict(landmarks)
-                    threshold = 0.6 if pred == 0 else 1
+                    threshold = state_thresholds.get(pred, 0.6)
                     if pred != self.prev_states[-1] and max(probs) >= threshold:
                         if len(self.prev_states) == 3:
                             self.prev_states.pop(0)
@@ -123,6 +113,5 @@ class LiveClassifier:
         cap.release()
         cv2.destroyAllWindows()
 
-
-if __name__=="__main__":
-    live_classifier = LiveClassifier("pose_analysis.csv")
+if __name__ == "__main__":
+    LiveClassifier(model_path=sys.argv[1])

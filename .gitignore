@@ -1,4 +1,3 @@
-.venv/
-Clips/** 
-test.mp4
-collected_photos/**
+venv/
+collected_photos/
+__pycache__/
