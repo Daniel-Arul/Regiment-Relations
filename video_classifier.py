@@ -13,13 +13,13 @@ from exercise_labels import num_to_label, sequences, state_thresholds
 
 
 class VideoClassifier:
-    def __init__(self, model_path, video_path):
+    def __init__(self, model_path):
+        self.prev_states = [0]
+        self.reps = {name: 0 for name in sequences.keys()}
         self.model_path = model_path
         self.model = joblib.load(self.model_path)
         self.exercises = num_to_label
-        self.video_path = video_path or self.select_video()
-        self.prev_states = []
-        self.reps = {name: 0 for name in sequences.keys()}
+        self.video_path = self.select_video()
         self.max_seq_len = max(len(seq) for seq in sequences.values())
 
         if not self.video_path:
@@ -54,6 +54,12 @@ class VideoClassifier:
             landmarks.extend([landmark.x, landmark.y, landmark.z])
 
         return np.array(landmarks)
+
+    def get_rep_str(self):
+        rep_str = ""
+        for key, value in self.reps.items():
+            rep_str += key + ": " + str(value) + "\n"
+        return rep_str
 
     def predict(self, landmarks):
         probs = self.model.predict_proba([landmarks])[0]
