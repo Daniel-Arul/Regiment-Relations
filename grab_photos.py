@@ -15,7 +15,7 @@ cap.set(cv.CAP_PROP_FPS, 30)
 cap.set(cv.CAP_PROP_EXPOSURE, 0.5)
 cap.set(cv.CAP_PROP_GAIN, 1)
 
-photo_count=1
+photo_count=10000
 
 while True:
     ret, frame = cap.read()
@@ -33,7 +33,7 @@ while True:
     if cv.waitKey(1) == ord('q'):
         break
     if cv.waitKey(1) == ord('t'):
-        filename = f'collected_photos/pullups/down/photo_set_2{photo_count:03d}.jpg'
+        filename = f'collected_photos/nothing/NA/photo_set_2{photo_count:03d}.jpg'
         cv.imwrite(filename, frame)
 
 cap.release()
