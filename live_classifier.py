@@ -47,7 +47,7 @@ class LiveClassifier:
         os.environ["OPENCV_VIDEOIO_MSMF_ENABLE_HW_TRANSFORMS"] = "0"
 
         cap = cv2.VideoCapture(0)
-        cap.set(cv2.CAP_PROP_FPS, 30)
+        cap.set(cv2.CAP_PROP_FPS, 10)
         cap.set(cv2.CAP_PROP_EXPOSURE, 0.5)
         cap.set(cv2.CAP_PROP_GAIN, 1)
 

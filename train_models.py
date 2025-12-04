@@ -39,4 +39,4 @@ def train_and_save(csv_path, output_dir, k_neighbors):
         print(f"Saved {name} to {model_path}")
 
 if __name__ == "__main__":
-    train_and_save(csv_path="pose_analysis.csv", output_dir="trained_models", k_neighbors=3)
+    train_and_save(csv_path="pose_analysis.csv", output_dir="trained_models", k_neighbors=5)
