@@ -54,6 +54,15 @@ The video with good reps should count reps as normal whereas the video with bad 
 
 Press `q` in the classifier window to stop and return to the GUI.
 
+#### Run the Stratified K-Fold Validation Script
+
+```bash
+python stratified_validation.py
+```
+
+Plot will be saved to analysis_outputs/stratified_kfold.png.
+
+
 ## Supported Exercises
 
 Currently detects and counts:
